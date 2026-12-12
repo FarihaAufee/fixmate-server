@@ -45,11 +45,20 @@ async function initAuth() {
 
   const isSecureBaseUrl = env.betterAuthBaseUrl.startsWith("https://");
 
+  const socialProviders = {};
+  if (env.googleClientId && env.googleClientSecret) {
+    socialProviders.google = {
+      clientId: env.googleClientId,
+      clientSecret: env.googleClientSecret,
+    };
+  }
+
   authInstance = betterAuth({
     appName: "FixMate",
     baseURL: env.betterAuthBaseUrl,
     secret: env.betterAuthSecret,
     trustedOrigins: env.betterAuthTrustedOrigins,
+    socialProviders,
     advanced: isSecureBaseUrl
       ? {
           defaultCookieAttributes: {

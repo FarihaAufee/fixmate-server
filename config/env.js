@@ -34,6 +34,12 @@ function parsePort(value) {
   return Number(value);
 }
 
+function parseOptionalString(value) {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed === "" ? undefined : trimmed;
+}
+
 function validateEnv() {
   const missing = getMissingEnvVars();
   if (missing.length > 0) {
@@ -65,6 +71,8 @@ function validateEnv() {
     betterAuthSecret: process.env.BETTER_AUTH_SECRET.trim(),
     betterAuthBaseUrl: process.env.BETTER_AUTH_BASE_URL.trim(),
     betterAuthTrustedOrigins: trustedOrigins,
+    googleClientId: parseOptionalString(process.env.GOOGLE_CLIENT_ID),
+    googleClientSecret: parseOptionalString(process.env.GOOGLE_CLIENT_SECRET),
     usdToBdtRate: getCurrencyConfig().usdToBdtRate,
   };
 }
@@ -77,6 +85,8 @@ const env = {
   betterAuthSecret: process.env.BETTER_AUTH_SECRET,
   betterAuthBaseUrl: process.env.BETTER_AUTH_BASE_URL,
   betterAuthTrustedOrigins: parseCsv(process.env.BETTER_AUTH_TRUSTED_ORIGINS || ""),
+  googleClientId: parseOptionalString(process.env.GOOGLE_CLIENT_ID),
+  googleClientSecret: parseOptionalString(process.env.GOOGLE_CLIENT_SECRET),
   usdToBdtRate: getCurrencyConfig().usdToBdtRate,
 };
 
