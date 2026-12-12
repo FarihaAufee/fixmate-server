@@ -3,8 +3,9 @@ const { getCurrencyConfig } = require("./currency");
 
 dotenv.config();
 
+const DEFAULT_PORT = 5000;
+
 const requiredEnvVars = [
-  "PORT",
   "MONGODB_URI",
   "CLIENT_URL",
   "BETTER_AUTH_SECRET",
@@ -26,13 +27,20 @@ function parseCsv(value) {
     .filter(Boolean);
 }
 
+function parsePort(value) {
+  if (value === undefined || value === null || String(value).trim() === "") {
+    return DEFAULT_PORT;
+  }
+  return Number(value);
+}
+
 function validateEnv() {
   const missing = getMissingEnvVars();
   if (missing.length > 0) {
     throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
   }
 
-  const port = Number(process.env.PORT);
+  const port = parsePort(process.env.PORT);
   if (!Number.isInteger(port) || port <= 0) {
     throw new Error("PORT must be a valid positive integer");
   }
@@ -63,7 +71,7 @@ function validateEnv() {
 
 const env = {
   nodeEnv: process.env.NODE_ENV || "development",
-  port: Number(process.env.PORT),
+  port: parsePort(process.env.PORT),
   mongodbUri: process.env.MONGODB_URI,
   clientUrl: process.env.CLIENT_URL,
   betterAuthSecret: process.env.BETTER_AUTH_SECRET,

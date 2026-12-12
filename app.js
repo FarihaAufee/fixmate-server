@@ -1,6 +1,7 @@
 ﻿const express = require("express");
 const cors = require("cors");
 const { env } = require("./config/env");
+const { ensureReady } = require("./config/bootstrap");
 const { getAuth } = require("./config/auth");
 const healthRoutes = require("./routes/healthRoutes");
 const configRoutes = require("./routes/configRoutes");
@@ -23,6 +24,12 @@ app.use(
     credentials: true,
   })
 );
+
+app.use((req, res, next) => {
+  ensureReady()
+    .then(() => next())
+    .catch(next);
+});
 
 let authNodeHandlerPromise;
 

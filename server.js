@@ -1,15 +1,9 @@
 ﻿const app = require("./app");
-const { validateEnv } = require("./config/env");
-const { connectDb } = require("./config/db");
-const { initAuth } = require("./config/auth");
+const { ensureReady } = require("./config/bootstrap");
 
 async function start() {
-  const env = validateEnv();
-
-  const dbState = await connectDb(env.mongodbUri);
+  const { env, dbState } = await ensureReady();
   console.log(`MongoDB connection state: ${dbState.label}`);
-
-  await initAuth();
   console.log("Auth initialized");
 
   const server = app.listen({ port: env.port, exclusive: true }, () => {
