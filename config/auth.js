@@ -43,11 +43,21 @@ async function initAuth() {
   const db = getMongoDb();
   const client = getMongoClient();
 
+  const isSecureBaseUrl = env.betterAuthBaseUrl.startsWith("https://");
+
   authInstance = betterAuth({
     appName: "FixMate",
     baseURL: env.betterAuthBaseUrl,
     secret: env.betterAuthSecret,
     trustedOrigins: env.betterAuthTrustedOrigins,
+    advanced: isSecureBaseUrl
+      ? {
+          defaultCookieAttributes: {
+            sameSite: "none",
+            secure: true,
+          },
+        }
+      : undefined,
     database: mongodbAdapter(db, { client }),
     emailAndPassword: {
       enabled: true,
