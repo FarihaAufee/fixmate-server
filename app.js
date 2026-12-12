@@ -1,6 +1,5 @@
 ﻿const express = require("express");
 const cors = require("cors");
-const { toNodeHandler } = require("better-auth/node");
 const { env } = require("./config/env");
 const { getAuth } = require("./config/auth");
 const healthRoutes = require("./routes/healthRoutes");
@@ -25,7 +24,28 @@ app.use(
   })
 );
 
-app.all("/api/auth/*splat", (req, res) => toNodeHandler(getAuth())(req, res));
+let authNodeHandlerPromise;
+
+function getAuthNodeHandler() {
+  if (!authNodeHandlerPromise) {
+    authNodeHandlerPromise = import("better-auth/node")
+      .then(({ toNodeHandler }) => toNodeHandler(getAuth()))
+      .catch((error) => {
+        authNodeHandlerPromise = undefined;
+        throw error;
+      });
+  }
+  return authNodeHandlerPromise;
+}
+
+app.all("/api/auth/*splat", async (req, res, next) => {
+  try {
+    const handler = await getAuthNodeHandler();
+    return handler(req, res);
+  } catch (error) {
+    return next(error);
+  }
+});
 
 app.post(
   "/api/payments/webhook",

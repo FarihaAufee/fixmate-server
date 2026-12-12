@@ -72,7 +72,7 @@ function validateProfileUpdate(body) {
 async function updateMe(req, res, next) {
   try {
     const { getAuth } = require("../config/auth");
-    const { fromNodeHeaders } = require("better-auth/node");
+    const { fromNodeHeaders } = await import("better-auth/node");
 
     const body = req.body && typeof req.body === "object" ? req.body : {};
     const { update, errors } = validateProfileUpdate(body);

@@ -1,8 +1,19 @@
-﻿const { fromNodeHeaders } = require("better-auth/node");
-const { getAuth } = require("../config/auth");
+﻿const { getAuth } = require("../config/auth");
+
+let fromNodeHeadersPromise;
+
+function loadFromNodeHeaders() {
+  if (!fromNodeHeadersPromise) {
+    fromNodeHeadersPromise = import("better-auth/node").then(
+      (module) => module.fromNodeHeaders
+    );
+  }
+  return fromNodeHeadersPromise;
+}
 
 async function requireAuth(req, res, next) {
   try {
+    const fromNodeHeaders = await loadFromNodeHeaders();
     const session = await getAuth().api.getSession({
       headers: fromNodeHeaders(req.headers),
     });

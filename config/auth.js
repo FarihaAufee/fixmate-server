@@ -1,7 +1,22 @@
-﻿const { betterAuth } = require("better-auth");
-const { mongodbAdapter } = require("better-auth/adapters/mongodb");
-const { getMongoDb, getMongoClient } = require("./db");
+﻿const { getMongoDb, getMongoClient } = require("./db");
 const { env } = require("./env");
+
+let betterAuth;
+let mongodbAdapter;
+let betterAuthModulesPromise;
+
+function loadBetterAuthModules() {
+  if (!betterAuthModulesPromise) {
+    betterAuthModulesPromise = Promise.all([
+      import("better-auth"),
+      import("better-auth/adapters/mongodb"),
+    ]).then(([authModule, mongoAdapterModule]) => {
+      betterAuth = authModule.betterAuth;
+      mongodbAdapter = mongoAdapterModule.mongodbAdapter;
+    });
+  }
+  return betterAuthModulesPromise;
+}
 
 const PUBLIC_SIGNUP_ROLES = new Set(["customer", "technician"]);
 
@@ -20,8 +35,10 @@ function getAuth() {
   return authInstance;
 }
 
-function initAuth() {
+async function initAuth() {
   if (authInstance) return authInstance;
+
+  await loadBetterAuthModules();
 
   const db = getMongoDb();
   const client = getMongoClient();

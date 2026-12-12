@@ -40,7 +40,7 @@ async function main() {
   const name = required("ADMIN_NAME");
 
   await connectDb(env.mongodbUri);
-  const auth = initAuth();
+  const auth = await initAuth();
 
   const ctx = await auth.$context;
   const existing = await ctx.internalAdapter.findUserByEmail(email);

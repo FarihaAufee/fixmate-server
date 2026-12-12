@@ -74,7 +74,7 @@ async function main() {
   requireConfirm();
   const env = validateEnv();
   await connectDb(env.mongodbUri);
-  const auth = initAuth();
+  const auth = await initAuth();
 
   const technicians = [
     {

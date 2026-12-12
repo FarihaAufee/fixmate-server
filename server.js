@@ -9,7 +9,7 @@ async function start() {
   const dbState = await connectDb(env.mongodbUri);
   console.log(`MongoDB connection state: ${dbState.label}`);
 
-  initAuth();
+  await initAuth();
   console.log("Auth initialized");
 
   const server = app.listen({ port: env.port, exclusive: true }, () => {
