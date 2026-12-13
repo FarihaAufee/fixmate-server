@@ -53,6 +53,8 @@ async function initAuth() {
     };
   }
 
+  const trustedSocialProviders = Object.keys(socialProviders);
+
   authInstance = betterAuth({
     appName: "FixMate",
     baseURL: env.betterAuthBaseUrl,
@@ -68,6 +70,14 @@ async function initAuth() {
         }
       : undefined,
     database: mongodbAdapter(db, { client }),
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: trustedSocialProviders,
+        allowDifferentEmails: false,
+        requireLocalEmailVerified: true,
+      },
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
