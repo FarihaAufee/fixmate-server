@@ -7,10 +7,20 @@ let readyPromise;
 function ensureReady() {
   if (!readyPromise) {
     readyPromise = (async () => {
-      const env = validateEnv();
-      const dbState = await connectDb(env.mongodbUri);
-      const auth = await initAuth();
-      return { env, dbState, auth };
+      let stage = "environment";
+      try {
+        const env = validateEnv();
+        stage = "database";
+        const dbState = await connectDb(env.mongodbUri);
+        stage = "auth";
+        const auth = await initAuth(env);
+        return { env, dbState, auth };
+      } catch (error) {
+        if (error && typeof error === "object" && !error.stage) {
+          error.stage = stage;
+        }
+        throw error;
+      }
     })().catch((error) => {
       readyPromise = undefined;
       throw error;

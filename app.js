@@ -25,6 +25,8 @@ app.use(
   })
 );
 
+app.use("/api", healthRoutes);
+
 app.use((req, res, next) => {
   ensureReady()
     .then(() => next())
@@ -66,7 +68,6 @@ app.get("/", (_req, res) => {
   res.status(200).json({ ok: true, service: "fixmate-server" });
 });
 
-app.use("/api", healthRoutes);
 app.use("/api/config", configRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/services", serviceRoutes);

@@ -30,7 +30,7 @@ test("getStripeConfigStatus reports missing Stripe secrets without exposing valu
   });
 });
 
-test("getMissingEnvVars includes Stripe secrets", () => {
+test("getMissingEnvVars treats Stripe secrets as feature-level config", () => {
   withEnv(
     {
       MONGODB_URI: "mongodb://x",
@@ -43,13 +43,13 @@ test("getMissingEnvVars includes Stripe secrets", () => {
     },
     () => {
       const missing = getMissingEnvVars();
-      assert.ok(missing.includes("STRIPE_SECRET_KEY"));
+      assert.ok(!missing.includes("STRIPE_SECRET_KEY"));
       assert.ok(!missing.includes("STRIPE_WEBHOOK_SECRET"));
     }
   );
 });
 
-test("validateEnv fails clearly when Stripe secrets are missing", () => {
+test("validateEnv does not fail startup when Stripe secrets are missing", () => {
   withEnv(
     {
       MONGODB_URI: "mongodb://x",
@@ -57,16 +57,13 @@ test("validateEnv fails clearly when Stripe secrets are missing", () => {
       BETTER_AUTH_SECRET: "secret",
       BETTER_AUTH_BASE_URL: "http://localhost:5000",
       BETTER_AUTH_TRUSTED_ORIGINS: "http://localhost:3000",
-      STRIPE_SECRET_KEY: "sk_test_123",
+      STRIPE_SECRET_KEY: "",
       STRIPE_WEBHOOK_SECRET: " ",
       USD_TO_BDT_RATE: "120",
       PORT: "5000",
     },
     () => {
-      assert.throws(
-        () => validateEnv(),
-        /Missing required environment variables: .*STRIPE_WEBHOOK_SECRET/
-      );
+      assert.doesNotThrow(() => validateEnv());
     }
   );
 });

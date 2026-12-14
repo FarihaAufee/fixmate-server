@@ -11,8 +11,6 @@ const requiredEnvVars = [
   "BETTER_AUTH_SECRET",
   "BETTER_AUTH_BASE_URL",
   "BETTER_AUTH_TRUSTED_ORIGINS",
-  "STRIPE_SECRET_KEY",
-  "STRIPE_WEBHOOK_SECRET",
 ];
 
 function getMissingEnvVars() {

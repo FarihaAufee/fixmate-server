@@ -35,7 +35,7 @@ function getAuth() {
   return authInstance;
 }
 
-async function initAuth() {
+async function initAuth(envConfig = env) {
   if (authInstance) return authInstance;
 
   await loadBetterAuthModules();
@@ -43,13 +43,13 @@ async function initAuth() {
   const db = getMongoDb();
   const client = getMongoClient();
 
-  const isSecureBaseUrl = env.betterAuthBaseUrl.startsWith("https://");
+  const isSecureBaseUrl = envConfig.betterAuthBaseUrl.startsWith("https://");
 
   const socialProviders = {};
-  if (env.googleClientId && env.googleClientSecret) {
+  if (envConfig.googleClientId && envConfig.googleClientSecret) {
     socialProviders.google = {
-      clientId: env.googleClientId,
-      clientSecret: env.googleClientSecret,
+      clientId: envConfig.googleClientId,
+      clientSecret: envConfig.googleClientSecret,
     };
   }
 
@@ -57,9 +57,9 @@ async function initAuth() {
 
   authInstance = betterAuth({
     appName: "FixMate",
-    baseURL: env.betterAuthBaseUrl,
-    secret: env.betterAuthSecret,
-    trustedOrigins: env.betterAuthTrustedOrigins,
+    baseURL: envConfig.betterAuthBaseUrl,
+    secret: envConfig.betterAuthSecret,
+    trustedOrigins: envConfig.betterAuthTrustedOrigins,
     socialProviders,
     advanced: isSecureBaseUrl
       ? {
