@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Service = require("../models/Service");
 const { parseReviewInput, toBookingReview } = require("../utils/reviews");
+const { toCents } = require("../utils/money");
 
 const ACTIVE_STATUSES = ["requested", "accepted", "in-progress"];
 const TRANSITIONS = {
@@ -26,6 +27,18 @@ function getBody(req) {
 function getSessionEmail(req) {
   const email = req.auth?.user?.email;
   return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
+
+function rejectClientPaymentUpdate(res, body) {
+  if (!Object.prototype.hasOwnProperty.call(body, "paymentStatus")) {
+    return false;
+  }
+
+  res.status(400).json({
+    ok: false,
+    message: "paymentStatus cannot be updated through this endpoint",
+  });
+  return true;
 }
 
 function getSessionName(req, email) {
@@ -146,7 +159,12 @@ async function createBooking(req, res, next) {
       return res.status(401).json({ ok: false, message: "Authentication required" });
     }
 
-    const { values, errors } = validateCreateInput(getBody(req));
+    const body = getBody(req);
+    if (rejectClientPaymentUpdate(res, body)) {
+      return;
+    }
+
+    const { values, errors } = validateCreateInput(body);
     if (errors.length > 0) {
       return sendValidationError(res, errors);
     }
@@ -243,6 +261,10 @@ async function cancelBooking(req, res, next) {
       return res.status(400).json({ ok: false, message: "Invalid booking id" });
     }
 
+    if (rejectClientPaymentUpdate(res, getBody(req))) {
+      return;
+    }
+
     const booking = await Booking.findById(req.params.id);
     if (!booking) {
       return res.status(404).json({ ok: false, message: "Booking not found" });
@@ -297,6 +319,10 @@ async function updateBookingStatus(req, res, next) {
     }
 
     const body = getBody(req);
+    if (rejectClientPaymentUpdate(res, body)) {
+      return;
+    }
+
     const nextStatus = body.status;
     if (
       typeof nextStatus !== "string" ||
@@ -324,14 +350,12 @@ async function updateBookingStatus(req, res, next) {
     }
 
     if (nextStatus === "completed") {
-      if (
-        typeof body.finalAmount !== "number" ||
-        !Number.isFinite(body.finalAmount) ||
-        body.finalAmount <= 0
-      ) {
-        return res
-          .status(400)
-          .json({ ok: false, message: "finalAmount must be a number greater than 0" });
+      if (toCents(body.finalAmount) === null) {
+        return res.status(400).json({
+          ok: false,
+          message:
+            "finalAmount must be greater than 0 with at most two decimal places",
+        });
       }
       booking.finalAmount = body.finalAmount;
     } else if (Object.prototype.hasOwnProperty.call(body, "finalAmount")) {
@@ -361,7 +385,12 @@ async function submitBookingReview(req, res, next) {
       return res.status(401).json({ ok: false, message: "Authentication required" });
     }
 
-    const { values, errors } = parseReviewInput(getBody(req));
+    const body = getBody(req);
+    if (rejectClientPaymentUpdate(res, body)) {
+      return;
+    }
+
+    const { values, errors } = parseReviewInput(body);
     if (errors.length > 0) {
       return sendValidationError(res, errors);
     }
@@ -427,6 +456,7 @@ module.exports = {
   listMyBookings,
   cancelBooking,
   listTechnicianBookings,
+  rejectClientPaymentUpdate,
   updateBookingStatus,
   submitBookingReview,
 };

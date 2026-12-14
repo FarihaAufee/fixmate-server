@@ -82,7 +82,8 @@ test("Stripe checkout and webhook remain USD and use canonical amounts", () => {
   );
 
   assert.match(source, /const CURRENCY = "usd"/);
-  assert.match(source, /const amountCents = Math\.round\(booking\.finalAmount \* 100\)/);
+  assert.match(source, /const amountCents = toCents\(booking\.finalAmount\)/);
+  assert.match(source, /const expectedAmount = toCents\(booking\.finalAmount\)/);
   assert.match(source, /unit_amount: amountCents/);
   assert.match(source, /currency: CURRENCY/);
   assert.match(

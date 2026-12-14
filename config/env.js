@@ -11,6 +11,8 @@ const requiredEnvVars = [
   "BETTER_AUTH_SECRET",
   "BETTER_AUTH_BASE_URL",
   "BETTER_AUTH_TRUSTED_ORIGINS",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
 ];
 
 function getMissingEnvVars() {
@@ -18,6 +20,14 @@ function getMissingEnvVars() {
     const value = process.env[name];
     return typeof value !== "string" || value.trim() === "";
   });
+}
+
+function getStripeConfigStatus(envSource = process.env) {
+  const missing = ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"].filter((name) => {
+    const value = envSource[name];
+    return typeof value !== "string" || value.trim() === "";
+  });
+  return { configured: missing.length === 0, missing };
 }
 
 function parseCsv(value) {
@@ -90,4 +100,4 @@ const env = {
   usdToBdtRate: getCurrencyConfig().usdToBdtRate,
 };
 
-module.exports = { env, validateEnv, getMissingEnvVars };
+module.exports = { env, validateEnv, getMissingEnvVars, getStripeConfigStatus };

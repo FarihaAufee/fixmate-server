@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const PAYMENT_STATUSES = ["paid"];
+const PAYMENT_STATUSES = ["paid", "refunded"];
 
 const paymentSchema = new mongoose.Schema(
   {

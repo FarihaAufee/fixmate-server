@@ -19,7 +19,13 @@ const BOOKING_STATUSES = [
   "completed",
   "cancelled",
 ];
-const PAYMENT_STATUSES = ["unpaid", "paid"];
+const PAYMENT_STATUSES = [
+  "unpaid",
+  "paid",
+  "failed",
+  "expired",
+  "refunded",
+];
 const MAX_LIMIT = 100;
 
 function escapeRegex(value) {
@@ -302,6 +308,7 @@ async function getStats(_req, res, next) {
         Booking.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
         Payment.countDocuments({}),
         Payment.aggregate([
+          { $match: { paymentStatus: "paid" } },
           { $group: { _id: null, total: { $sum: "$amount" } } },
         ]),
       ]);

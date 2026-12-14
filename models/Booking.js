@@ -9,7 +9,13 @@ const BOOKING_STATUSES = [
   "cancelled",
 ];
 
-const PAYMENT_STATUSES = ["unpaid", "paid"];
+const PAYMENT_STATUSES = [
+  "unpaid",
+  "paid",
+  "failed",
+  "expired",
+  "refunded",
+];
 
 const REVIEW_STATUSES = ["pending", "approved", "rejected"];
 
@@ -80,6 +86,11 @@ const bookingSchema = new mongoose.Schema(
       required: true,
     },
     stripeSessionId: { type: String, trim: true, maxlength: 255 },
+    checkoutAttemptId: { type: String, trim: true, maxlength: 128, default: null },
+    checkoutLock: {
+      token: { type: String, trim: true, maxlength: 128, default: null },
+      expiresAt: { type: Date, default: null },
+    },
     review: { type: reviewSchema, default: null },
   },
   { timestamps: true, versionKey: false }
